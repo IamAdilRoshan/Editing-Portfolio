@@ -269,7 +269,7 @@ const testimonials = [
 
 /* ─── Muted looping clip (forces mute via ref to bypass browser quirks) ─────── */
 // Plays only while on screen (with a little margin), so 19 clips don't decode at once.
-// Touch screens fire a mouseenter on tap and leave the hover look stuck, so hover effects run only on devices that can hover.
+// Touch taps fire mouseenter and leave hover styles stuck.
 const canHover = () => typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches;
 const prefersReducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -1533,10 +1533,10 @@ export default function App() {
             </h2>
           </div>
 
-          {/* Four alternating grids scaled as a single unit on mobile */}
+          {/* Four alternating grids */}
           {(() => {
             if (isMobile) {
-              // Phones: a real grid instead of scaling the desktop mosaic. Wide clips span the row, portrait clips pair up.
+              // Phones: wide clips span the row, portrait clips pair up.
               const rows = [
                 { cells: [momentGrid1[1]], ratio: "16 / 9" },
                 { cells: [momentGrid1[0], momentGrid2[2]], ratio: "9 / 16" },
@@ -1561,13 +1561,6 @@ export default function App() {
                 </div>
               );
             }
-            const gridW = 1120;
-            // Heights: grid1=475px (1 row), grid2=481px (2 rows+gap), grid3=481px, grid4=481px; 3 gaps between = 1933px
-            const g1H = 475;
-            const g234H = 238 * 2 + 5;
-            const gridH = g1H + g234H * 3 + 5 * 3;
-            const padH = isMobile ? 24 : 0;
-            const scale = isMobile ? Math.min(1, (windowWidth - padH) / gridW) : 1;
             const cell = { overflow: "hidden" as const, position: "relative" as const, background: "#0c0a0b" };
             const grids = [
               { data: momentGrid1, cols: "9fr 14fr 14fr",  rows: "475px" },
@@ -1576,27 +1569,16 @@ export default function App() {
               { data: momentGrid4, cols: "14fr 14fr 9fr",  rows: "238px 238px" },
             ];
             return (
-              <div style={{ width: "100%", height: isMobile ? gridH * scale : "auto", overflow: "hidden" }}>
-                <div style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 5,
-                  width: isMobile ? gridW : "100%",
-                  transformOrigin: "top left",
-                  transform: isMobile ? `scale(${scale})` : "none",
-                  borderRadius: 14,
-                  overflow: "hidden",
-                }}>
-                  {grids.map((g, gi) => (
-                    <div key={gi} style={{ display: "grid", gridTemplateColumns: g.cols, gridTemplateRows: g.rows, gap: 5 }}>
-                      {g.data.map((clip, i) => (
-                        <div key={i} style={{ ...cell, gridRow: clip.gridRow, gridColumn: clip.gridColumn }}>
-                          <LoopClip src={clip.src} />
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 5, borderRadius: 14, overflow: "hidden" }}>
+                {grids.map((g, gi) => (
+                  <div key={gi} style={{ display: "grid", gridTemplateColumns: g.cols, gridTemplateRows: g.rows, gap: 5 }}>
+                    {g.data.map((clip, i) => (
+                      <div key={i} style={{ ...cell, gridRow: clip.gridRow, gridColumn: clip.gridColumn }}>
+                        <LoopClip src={clip.src} />
+                      </div>
+                    ))}
+                  </div>
+                ))}
               </div>
             );
           })()}
