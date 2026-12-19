@@ -115,12 +115,12 @@ body {
   font-family: 'Inter', sans-serif;
   font-size: 14px;
   width: 100%;
-  outline: none;
   transition: border-color 0.2s;
 }
 
-.form-input::placeholder { color: #6b5c5c; }
+.form-input::placeholder { color: #9a8a8a; }
 .form-input:focus { border-color: var(--coral); }
+.form-input:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
 
 /* Gradient text */
 .gradient-text {
@@ -133,7 +133,7 @@ body {
 /* Section title underline */
 .section-label {
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -146,4 +146,11 @@ body {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   background: rgba(6, 5, 5, 0.85);
+}
+
+/* Motion: respect the visitor's setting. Looping and entrance animation stop; content stays. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track, .pulse-dot { animation: none; }
+  .fade-up { animation: none; opacity: 1; transform: none; }
+  .play-icon { transition: none; }
 }

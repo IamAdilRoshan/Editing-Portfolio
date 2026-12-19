@@ -139,7 +139,7 @@ const projects = [
     thumb: "https://img.youtube.com/vi/nuEUkDFT_mg/maxresdefault.jpg",
     videoUrl: "https://www.youtube.com/embed/nuEUkDFT_mg",
     stats: [
-      { value: "+9,200%", label: "View surge vs 650 avg" },
+      { value: "+6,360%", label: "View surge vs 650 avg" },
       { value: "42K Views", label: "On a single upload" },
     ],
     quote: "Took a channel averaging 650 views and delivered a 42,000-view video. A 64× leap in a single upload.",
@@ -268,11 +268,30 @@ const testimonials = [
 // ╔══════════════════════════════════════════════════════════════════╝
 
 /* ─── Muted looping clip (forces mute via ref to bypass browser quirks) ─────── */
+// Plays only while on screen (with a little margin), so 19 clips don't decode at once.
+const prefersReducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function usePlayWhenVisible(ref: React.RefObject<HTMLVideoElement | null>) {
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    video.muted = true;
+    if (prefersReducedMotion()) return; // stays on its first frame
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      },
+      { rootMargin: "200px" }
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [ref]);
+}
+
 function LoopClip({ src, style }: { src: string; style?: React.CSSProperties }) {
   const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    if (ref.current) { ref.current.muted = true; ref.current.play().catch(() => {}); }
-  }, []);
+  usePlayWhenVisible(ref);
   return (
     <video
       ref={ref}
@@ -280,7 +299,6 @@ function LoopClip({ src, style }: { src: string; style?: React.CSSProperties }) 
       loop
       muted
       playsInline
-      autoPlay
       preload="metadata"
       style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", ...style }}
     />
@@ -307,11 +325,7 @@ function ShortCard({
   onClick: () => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    if (!ref.current) return;
-    ref.current.muted = true;
-    ref.current.play().catch(() => {});
-  }, []);
+  usePlayWhenVisible(ref);
 
   const cardW = isMobile ? 160 : 240;
   const spacing = isMobile ? 95 : 148;
@@ -366,7 +380,6 @@ function ShortCard({
           loop
           muted
           playsInline
-          autoPlay
           preload="metadata"
           style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
         />
@@ -387,7 +400,7 @@ function ShortCard({
             left: 14,
             background: "#f33b58",
             color: "#fff",
-            fontSize: 9,
+            fontSize: 12,
             fontWeight: 700,
             padding: "3px 8px",
             borderRadius: 2,
@@ -410,9 +423,11 @@ function AmbientVideoPlayer({ src }: { src: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number>(0);
-  const [playing, setPlaying] = useState(false);
+  // The reel starts by itself (muted: browsers block autoplay with sound), so visitors never have to find a play button.
+  const [playing, setPlaying] = useState(() => !prefersReducedMotion());
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [muted, setMuted] = useState(true);
 
   const sampleColors = useCallback(() => {
     const video = videoRef.current;
@@ -514,9 +529,13 @@ function AmbientVideoPlayer({ src }: { src: string }) {
         <video
           ref={videoRef}
           src={src}
+          poster={showreelThumbImg}
           crossOrigin="anonymous"
           playsInline
           autoPlay
+          muted={muted}
+          loop
+          preload="auto"
           onPlay={handleVideoPlay}
           onClick={handleToggle}
           onMouseEnter={() => setHovered(true)}
@@ -581,7 +600,30 @@ function AmbientVideoPlayer({ src }: { src: string }) {
         </div>
       )}
 
-      {/* Thumbnail + play button — shown before first play */}
+      {/* Sound toggle: the reel plays muted, one tap turns the sound on */}
+      <button
+        type="button"
+        aria-label={muted ? "Turn sound on" : "Turn sound off"}
+        onClick={() => setMuted((m) => !m)}
+        style={{
+          position: "absolute",
+          right: 16,
+          bottom: 16,
+          zIndex: 4,
+          padding: "8px 14px",
+          borderRadius: 999,
+          border: "1px solid rgba(255,255,255,0.25)",
+          background: "rgba(0,0,0,0.55)",
+          color: "white",
+          fontSize: 13,
+          cursor: "pointer",
+          backdropFilter: "blur(6px)",
+        }}
+      >
+        {muted ? "🔇 Tap for sound" : "🔊 Sound on"}
+      </button>
+
+      {/* Thumbnail + play button — only shown if autoplay is turned off */}
       {!playing && (
         <div
           style={{
@@ -596,7 +638,7 @@ function AmbientVideoPlayer({ src }: { src: string }) {
         >
           <img
             src={showreelThumbImg}
-            alt="Showreel thumbnail"
+            alt=""
             style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.9 }}
           />
           <div
@@ -673,7 +715,7 @@ function PlayIcon({ size = 48 }: { size?: number }) {
 }
 
 // YouTube facade — shows thumbnail, swaps to inline player on click
-function YouTubeEmbed({ videoId, thumb, gradientDir }: { videoId: string; thumb: string; gradientDir: string }) {
+function YouTubeEmbed({ videoId, thumb, gradientDir, title = "video" }: { videoId: string; thumb: string; gradientDir: string; title?: string }) {
   const [playing, setPlaying] = useState(false);
 
   if (playing) {
@@ -684,7 +726,7 @@ function YouTubeEmbed({ videoId, thumb, gradientDir }: { videoId: string; thumb:
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         allowFullScreen
         referrerPolicy="strict-origin-when-cross-origin"
-        title="YouTube video player"
+        title={`Playing: ${title}`}
       />
     );
   }
@@ -693,7 +735,7 @@ function YouTubeEmbed({ videoId, thumb, gradientDir }: { videoId: string; thumb:
     <>
       <img
         src={thumb || `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`}
-        alt="Video thumbnail"
+        alt=""
         style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.85 }}
       />
       <div
@@ -704,7 +746,9 @@ function YouTubeEmbed({ videoId, thumb, gradientDir }: { videoId: string; thumb:
         }}
       />
       {/* YouTube-style play button — always visible */}
-      <div
+      <button
+        type="button"
+        aria-label={`Play ${title}`}
         onClick={() => setPlaying(true)}
         style={{
           position: "absolute",
@@ -713,6 +757,9 @@ function YouTubeEmbed({ videoId, thumb, gradientDir }: { videoId: string; thumb:
           alignItems: "center",
           justifyContent: "center",
           cursor: "pointer",
+          background: "none",
+          border: "none",
+          padding: 0,
         }}
       >
         <div
@@ -736,11 +783,11 @@ function YouTubeEmbed({ videoId, thumb, gradientDir }: { videoId: string; thumb:
             (e.currentTarget as HTMLDivElement).style.boxShadow = "0 0 28px rgba(255,0,0,0.5)";
           }}
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true">
             <polygon points="5,3 19,12 5,21" />
           </svg>
         </div>
-      </div>
+      </button>
     </>
   );
 }
@@ -770,7 +817,7 @@ function Tag({ label }: { label: string }) {
         background: "rgba(243,59,88,0.1)",
         border: "1px solid rgba(243,59,88,0.25)",
         color: "#f33b58",
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: 600,
         letterSpacing: "0.08em",
         padding: "3px 10px",
@@ -790,6 +837,8 @@ export default function App() {
   const [formData, setFormData] = useState({ name: "", email: "", project: "" });
   const [emailError, setEmailError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
   const [activeShort, setActiveShort] = useState(1);
   const [shortDir, setShortDir] = useState(1);
   const stepShort = (dir: number) => {
@@ -826,16 +875,20 @@ export default function App() {
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email);
     if (!emailOk) { setEmailError("Please enter a valid email address."); return; }
     setEmailError("");
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "https://formspree.io/f/xaenqwwg", true);
-    xhr.setRequestHeader("Content-Type", "application/json");
-    xhr.setRequestHeader("Accept", "application/json");
-    xhr.send(JSON.stringify({
-      name: formData.name,
-      email: formData.email,
-      message: formData.project,
-    }));
-    setSubmitted(true);
+    setSending(true);
+    setSendError("");
+    // Only show "Inquiry Sent" once the server confirms it; otherwise the visitor can retry or use another channel.
+    fetch("https://formspree.io/f/xaenqwwg", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ name: formData.name, email: formData.email, message: formData.project }),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        setSubmitted(true);
+      })
+      .catch(() => setSendError("Your message didn't send. Try again, or message me on Instagram or X."))
+      .finally(() => setSending(false));
   };
 
   return (
@@ -946,6 +999,7 @@ export default function App() {
         </button>
       </nav>
 
+      <main>
       {/* ── HERO ── */}
       <section
         style={{
@@ -1077,6 +1131,7 @@ export default function App() {
                 videoId={getYouTubeId(SITE.showreelYouTubeUrl)}
                 thumb={SITE.showreelThumb}
                 gradientDir="to top"
+                title={SITE.showreelLabel}
               />
             </div>
           ) : (
@@ -1133,7 +1188,7 @@ export default function App() {
           />
           <span
             className="section-label"
-            style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: "#6b5c5c", letterSpacing: "0.2em" }}
+            style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: "#9a8a8a", letterSpacing: "0.2em" }}
           >
             {SITE.socialProofLabel}
           </span>
@@ -1193,7 +1248,7 @@ export default function App() {
                 >
                   {c.name}
                 </div>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: isMobile ? 10 : 11, color: "#6b5c5c", marginBottom: 4, whiteSpace: "nowrap" }}>
+                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: "#9a8a8a", marginBottom: 4, whiteSpace: "nowrap" }}>
                   {c.niche}
                 </div>
                 <span
@@ -1201,7 +1256,7 @@ export default function App() {
                     background: "rgba(243,59,88,0.1)",
                     border: "1px solid rgba(243,59,88,0.2)",
                     color: "#f33b58",
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: 700,
                     padding: "2px 8px",
                     borderRadius: 2,
@@ -1246,7 +1301,7 @@ export default function App() {
             const Thumb = (
               <div style={{ position: "relative", aspectRatio: "16/9", minWidth: 0, overflow: "hidden" }}>
                 {videoId ? (
-                  <YouTubeEmbed videoId={videoId} thumb={p.thumb} gradientDir={gradientDir} />
+                  <YouTubeEmbed videoId={videoId} thumb={p.thumb} gradientDir={gradientDir} title={p.title} />
                 ) : (
                   <>
                     <img
@@ -1271,7 +1326,7 @@ export default function App() {
                       padding: "3px 10px",
                       borderRadius: 3,
                       fontFamily: "Inter, sans-serif",
-                      fontSize: 11,
+                      fontSize: 12,
                       color: "#d5a9a9",
                       zIndex: 2,
                     }}
@@ -1295,7 +1350,7 @@ export default function App() {
                   <div
                     style={{
                       fontFamily: "Barlow Condensed, sans-serif",
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: 700,
                       letterSpacing: "0.2em",
                       textTransform: "uppercase",
@@ -1331,11 +1386,11 @@ export default function App() {
                       <div
                         style={{
                           fontFamily: "Inter, sans-serif",
-                          fontSize: 9,
+                          fontSize: 12,
                           fontWeight: 700,
                           letterSpacing: "0.18em",
                           textTransform: "uppercase",
-                          color: "#6b5c5c",
+                          color: "#9a8a8a",
                           marginBottom: 10,
                         }}
                       >
@@ -1370,7 +1425,7 @@ export default function App() {
                             <div
                               style={{
                                 fontFamily: "Inter, sans-serif",
-                                fontSize: 10,
+                                fontSize: 12,
                                 color: "#d5a9a9",
                                 lineHeight: 1.4,
                               }}
@@ -1386,7 +1441,7 @@ export default function App() {
                             fontFamily: "Barlow, sans-serif",
                             fontStyle: "italic",
                             fontSize: 12,
-                            color: "#6b5c5c",
+                            color: "#9a8a8a",
                             lineHeight: 1.6,
                             margin: 0,
                             borderLeft: "2px solid #261f21",
@@ -1555,6 +1610,8 @@ export default function App() {
             {([-1, 1] as const).map((dir) => (
               <button
                 key={dir}
+                type="button"
+                aria-label={dir < 0 ? "Previous short" : "Next short"}
                 onClick={() => stepShort(dir)}
                 style={{
                   width: 40,
@@ -1621,16 +1678,21 @@ export default function App() {
           {shorts.map((_, i) => (
             <button
               key={i}
+              type="button"
+              aria-label={`Show short ${i + 1} of ${shorts.length}`}
+              aria-current={i === activeShort}
               onClick={() => setActiveShort(i)}
               style={{
-                width: i === activeShort ? 24 : 6,
-                height: 6,
-                borderRadius: 3,
+                // 24px-high hit area; only the 6px bar in the middle is painted
+                width: i === activeShort ? 36 : 24,
+                height: 24,
+                padding: "9px 6px",
+                backgroundClip: "content-box",
+                boxSizing: "border-box",
                 border: "none",
-                background: i === activeShort ? "#f33b58" : "#261f21",
+                background: i === activeShort ? "#f33b58" : "#3a2f32",
                 cursor: "pointer",
-                padding: 0,
-                transition: "all 0.3s ease",
+                transition: "width 0.3s ease, background-color 0.3s ease",
               }}
             />
           ))}
@@ -1740,8 +1802,8 @@ export default function App() {
                     <div
                       style={{
                         fontFamily: "Inter, sans-serif",
-                        fontSize: 11,
-                        color: "#6b5c5c",
+                        fontSize: 12,
+                        color: "#9a8a8a",
                         marginTop: 2,
                       }}
                     >
@@ -1875,10 +1937,11 @@ export default function App() {
           >
             <div>
               <label
+                htmlFor="cf-name"
                 style={{
                   display: "block",
                   fontFamily: "Inter, sans-serif",
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: 600,
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
@@ -1889,6 +1952,9 @@ export default function App() {
                 Your Name
               </label>
               <input
+                id="cf-name"
+                name="name"
+                autoComplete="name"
                 className="form-input"
                 type="text"
                 placeholder="Alex Johnson"
@@ -1899,10 +1965,11 @@ export default function App() {
             </div>
             <div>
               <label
+                htmlFor="cf-email"
                 style={{
                   display: "block",
                   fontFamily: "Inter, sans-serif",
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: 600,
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
@@ -1913,6 +1980,11 @@ export default function App() {
                 Email Address
               </label>
               <input
+                id="cf-email"
+                name="email"
+                autoComplete="email"
+                aria-invalid={emailError ? true : undefined}
+                aria-describedby={emailError ? "cf-email-error" : undefined}
                 className="form-input"
                 type="email"
                 placeholder="alex@channel.com"
@@ -1921,17 +1993,18 @@ export default function App() {
                 required
               />
               {emailError && (
-                <p style={{ fontFamily: "Inter, sans-serif", fontSize: 11, color: "#f33b58", margin: "6px 0 0" }}>
+                <p id="cf-email-error" role="alert" style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: "#ff6b81", margin: "6px 0 0" }}>
                   {emailError}
                 </p>
               )}
             </div>
             <div style={{ gridColumn: "1 / -1" }}>
               <label
+                htmlFor="cf-project"
                 style={{
                   display: "block",
                   fontFamily: "Inter, sans-serif",
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: 600,
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
@@ -1942,6 +2015,8 @@ export default function App() {
                 Tell Me About Your Project
               </label>
               <textarea
+                id="cf-project"
+                name="message"
                 className="form-input"
                 placeholder="YouTube documentary, short-form content, brand campaign… describe the project and your timeline."
                 value={formData.project}
@@ -1950,9 +2025,15 @@ export default function App() {
                 style={{ resize: "vertical", minHeight: 120 }}
               />
             </div>
-            <div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: isMobile ? "center" : "flex-end" }}>
+            <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", alignItems: isMobile ? "center" : "flex-end", gap: 12 }}>
+              {sendError && (
+                <p role="alert" style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: "#ff6b81", margin: 0 }}>
+                  {sendError}
+                </p>
+              )}
               <button
                 type="submit"
+                disabled={sending}
                 style={{
                   background: "#f33b58",
                   color: "#fff",
@@ -1976,7 +2057,7 @@ export default function App() {
                   (e.target as HTMLButtonElement).style.boxShadow = "none";
                 }}
               >
-                {SITE.contactCta}
+                {sending ? "Sending…" : SITE.contactCta}
               </button>
             </div>
           </form>
@@ -2018,13 +2099,17 @@ export default function App() {
                 style={{
                   fontFamily: "Inter, sans-serif",
                   fontSize: 12,
-                  color: "#6b5c5c",
+                  color: "#9a8a8a",
                   textDecoration: "none",
                   letterSpacing: "0.06em",
                   transition: "color 0.2s",
+                  display: "inline-block",
+                  minWidth: 24,
+                  padding: "6px 8px",
+                  textAlign: "center",
                 }}
                 onMouseEnter={(e) => ((e.target as HTMLAnchorElement).style.color = "#f33b58")}
-                onMouseLeave={(e) => ((e.target as HTMLAnchorElement).style.color = "#6b5c5c")}
+                onMouseLeave={(e) => ((e.target as HTMLAnchorElement).style.color = "#9a8a8a")}
               >
                 {link.label}
               </a>
@@ -2039,7 +2124,7 @@ export default function App() {
           <span
             style={{
               fontFamily: "Inter, sans-serif",
-              fontSize: 11,
+              fontSize: 12,
               color: "#3d2f30",
               letterSpacing: "0.06em",
             }}
@@ -2048,6 +2133,7 @@ export default function App() {
           </span>
         </div>
       </section>
+      </main>
     </div>
   );
 }
