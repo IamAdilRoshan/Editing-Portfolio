@@ -27,7 +27,7 @@ const SITE = {
   brandPart1: "ITS",         // white
   brandAccent: "CAPE",       // coral
   brandPart2: "EDITS",       // white
-  navCta: "Book a Project",   // button label in navbar
+  navCta: "Start a Project",   // button label in navbar
 
   // ── Hero ────────────────────────────────────────────────────────
   heroEyebrow: "Video Editor & Post-Production Specialist",
@@ -80,7 +80,7 @@ const SITE = {
   contactGradientWord: "Viral Project",
   contactSubtext: "Slots are limited. Drop an inquiry and I'll get back within 24 hours.",
   contactCta: "Send Inquiry",
-  footerCopy: "© 2025 ITSCAPEEDITS. All rights reserved.",
+  footerCopy: `© ${new Date().getFullYear()} ITSCAPEEDITS. All rights reserved.`,
   socialLinks: [
     { label: "YouTube",    url: "https://www.youtube.com/@TheCape" },
     { label: "Instagram",  url: "https://www.instagram.com/itscapeedits/" },
@@ -873,7 +873,7 @@ export default function App() {
     e.preventDefault();
     e.stopPropagation();
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email);
-    if (!emailOk) { setEmailError("Please enter a valid email address."); return; }
+    if (!emailOk) { setEmailError("Enter an email like name@example.com."); return; }
     setEmailError("");
     setSending(true);
     setSendError("");
