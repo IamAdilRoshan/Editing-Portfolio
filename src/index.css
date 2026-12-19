@@ -103,6 +103,15 @@ body {
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
+/* Touch screens have no hover, so the play icon stays visible there. */
+@media (hover: none) {
+  .play-icon { opacity: 1; transform: scale(1); }
+}
+
+/* Press feedback on every enabled button. Uses `scale` so it does not clash with inline transforms. */
+button:not(:disabled):active { scale: 0.96; }
+button { transition: scale 150ms ease-out; }
+
 /* Star fill */
 .star-filled { color: #f33b58; }
 .star-empty { color: #261f21; }

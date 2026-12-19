@@ -269,6 +269,8 @@ const testimonials = [
 
 /* ─── Muted looping clip (forces mute via ref to bypass browser quirks) ─────── */
 // Plays only while on screen (with a little margin), so 19 clips don't decode at once.
+// Touch screens fire a mouseenter on tap and leave the hover look stuck, so hover effects run only on devices that can hover.
+const canHover = () => typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches;
 const prefersReducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function usePlayWhenVisible(ref: React.RefObject<HTMLVideoElement | null>) {
@@ -538,7 +540,7 @@ function AmbientVideoPlayer({ src }: { src: string }) {
           preload="auto"
           onPlay={handleVideoPlay}
           onClick={handleToggle}
-          onMouseEnter={() => setHovered(true)}
+          onMouseEnter={() => canHover() && setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           style={{
             position: "absolute",
@@ -558,7 +560,7 @@ function AmbientVideoPlayer({ src }: { src: string }) {
       {playing && (paused || hovered) && (
         <div
           onClick={handleToggle}
-          onMouseEnter={() => setHovered(true)}
+          onMouseEnter={() => canHover() && setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           style={{
             position: "absolute",
@@ -570,7 +572,7 @@ function AmbientVideoPlayer({ src }: { src: string }) {
             cursor: "pointer",
             borderRadius: 20,
             background: paused ? "rgba(0,0,0,0.35)" : "transparent",
-            transition: "background 0.2s",
+            transition: "background 0.2s, scale 150ms ease-out",
           }}
         >
           <div
@@ -670,6 +672,7 @@ function AmbientVideoPlayer({ src }: { src: string }) {
                 transition: "transform 0.2s, box-shadow 0.2s",
               }}
               onMouseEnter={(e) => {
+                if (!canHover()) return;
                 const el = e.currentTarget as HTMLDivElement;
                 el.style.transform = "scale(1.1)";
                 el.style.boxShadow = "0 0 60px rgba(243,59,88,0.8)";
@@ -775,6 +778,7 @@ function YouTubeEmbed({ videoId, thumb, gradientDir, title = "video" }: { videoI
             transition: "transform 0.15s, box-shadow 0.15s",
           }}
           onMouseEnter={(e) => {
+            if (!canHover()) return;
             (e.currentTarget as HTMLDivElement).style.transform = "scale(1.12)";
             (e.currentTarget as HTMLDivElement).style.boxShadow = "0 0 40px rgba(255,0,0,0.7)";
           }}
@@ -983,9 +987,10 @@ export default function App() {
             letterSpacing: "0.1em",
             textTransform: "uppercase",
             cursor: "pointer",
-            transition: "background 0.2s, box-shadow 0.2s",
+            transition: "background 0.2s, box-shadow 0.2s, scale 150ms ease-out",
           }}
           onMouseEnter={(e) => {
+            if (!canHover()) return;
             (e.target as HTMLButtonElement).style.background = "#a70a40";
             (e.target as HTMLButtonElement).style.boxShadow = "0 0 20px rgba(167,10,64,0.5)";
           }}
@@ -1063,9 +1068,10 @@ export default function App() {
               letterSpacing: "0.12em",
               textTransform: "uppercase",
               cursor: "pointer",
-              transition: "background 0.2s, box-shadow 0.2s",
+              transition: "background 0.2s, box-shadow 0.2s, scale 150ms ease-out",
             }}
             onMouseEnter={(e) => {
+              if (!canHover()) return;
               (e.target as HTMLButtonElement).style.background = "#a70a40";
               (e.target as HTMLButtonElement).style.boxShadow = "0 0 28px rgba(167,10,64,0.55)";
             }}
@@ -1090,9 +1096,10 @@ export default function App() {
               letterSpacing: "0.12em",
               textTransform: "uppercase",
               cursor: "pointer",
-              transition: "border-color 0.2s, color 0.2s",
+              transition: "border-color 0.2s, color 0.2s, scale 150ms ease-out",
             }}
             onMouseEnter={(e) => {
+              if (!canHover()) return;
               const btn = e.target as HTMLButtonElement;
               btn.style.borderColor = "#f33b58";
               btn.style.color = "#f33b58";
@@ -1222,6 +1229,7 @@ export default function App() {
                 textAlign: isMobile ? "center" : "left",
               }}
               onMouseEnter={(e) => {
+                if (!canHover()) return;
                 (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(243,59,88,0.3)";
               }}
               onMouseLeave={(e) => {
@@ -1500,6 +1508,7 @@ export default function App() {
                   direction: isEven ? "ltr" : "rtl",
                 }}
                 onMouseEnter={(e) => {
+                  if (!canHover()) return;
                   (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(243,59,88,0.3)";
                 }}
                 onMouseLeave={(e) => {
@@ -1652,6 +1661,7 @@ export default function App() {
                   transition: "border-color 0.2s",
                 }}
                 onMouseEnter={(e) => {
+                  if (!canHover()) return;
                   (e.currentTarget as HTMLButtonElement).style.borderColor = "#f33b58";
                 }}
                 onMouseLeave={(e) => {
@@ -1769,6 +1779,7 @@ export default function App() {
                   transition: "border-color 0.2s",
                 }}
                 onMouseEnter={(e) => {
+                  if (!canHover()) return;
                   (e.currentTarget as HTMLDivElement).style.borderColor = "rgba(243,59,88,0.3)";
                 }}
                 onMouseLeave={(e) => {
@@ -2072,9 +2083,10 @@ export default function App() {
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
                   cursor: "pointer",
-                  transition: "background 0.2s, box-shadow 0.2s",
+                  transition: "background 0.2s, box-shadow 0.2s, scale 150ms ease-out",
                 }}
                 onMouseEnter={(e) => {
+                  if (!canHover()) return;
                   (e.target as HTMLButtonElement).style.background = "#a70a40";
                   (e.target as HTMLButtonElement).style.boxShadow = "0 0 28px rgba(167,10,64,0.55)";
                 }}
@@ -2134,7 +2146,7 @@ export default function App() {
                   padding: "6px 8px",
                   textAlign: "center",
                 }}
-                onMouseEnter={(e) => ((e.target as HTMLAnchorElement).style.color = "#f33b58")}
+                onMouseEnter={(e) => canHover() && ((e.target as HTMLAnchorElement).style.color = "#f33b58")}
                 onMouseLeave={(e) => ((e.target as HTMLAnchorElement).style.color = "#9a8a8a")}
               >
                 {link.label}
