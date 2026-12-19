@@ -1021,7 +1021,7 @@ export default function App() {
             fontFamily: "Barlow Condensed, sans-serif",
             fontWeight: 900,
             fontSize: isMobile ? "clamp(44px, 12vw, 64px)" : "clamp(52px, 8vw, 96px)",
-            lineHeight: 0.95,
+            lineHeight: 1,
             letterSpacing: "-0.01em",
             textTransform: "uppercase",
             color: "#eeeded",
@@ -1037,7 +1037,7 @@ export default function App() {
         <p
           style={{
             fontFamily: "Inter, sans-serif",
-            fontWeight: 300,
+            fontWeight: 400,
             fontSize: isMobile ? 15 : 18,
             color: "#d5a9a9",
             maxWidth: 560,
@@ -1248,7 +1248,7 @@ export default function App() {
                 >
                   {c.name}
                 </div>
-                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: "#9a8a8a", marginBottom: 4, whiteSpace: "nowrap" }}>
+                <div style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: "#9a8a8a", marginBottom: 4, whiteSpace: "nowrap" }}>
                   {c.niche}
                 </div>
                 <span
@@ -1425,7 +1425,7 @@ export default function App() {
                             <div
                               style={{
                                 fontFamily: "Inter, sans-serif",
-                                fontSize: 12,
+                                fontSize: 13,
                                 color: "#d5a9a9",
                                 lineHeight: 1.4,
                               }}
@@ -1440,7 +1440,7 @@ export default function App() {
                           style={{
                             fontFamily: "Barlow, sans-serif",
                             fontStyle: "italic",
-                            fontSize: 12,
+                            fontSize: 13,
                             color: "#9a8a8a",
                             lineHeight: 1.6,
                             margin: 0,
@@ -1754,7 +1754,7 @@ export default function App() {
                   <p
                     style={{
                       fontFamily: "Barlow, sans-serif",
-                      fontWeight: 300,
+                      fontWeight: 400,
                       fontSize: 15,
                       color: "#d5a9a9",
                       lineHeight: 1.7,
@@ -1802,7 +1802,7 @@ export default function App() {
                     <div
                       style={{
                         fontFamily: "Inter, sans-serif",
-                        fontSize: 12,
+                        fontSize: 13,
                         color: "#9a8a8a",
                         marginTop: 2,
                       }}
@@ -1857,7 +1857,7 @@ export default function App() {
               letterSpacing: "0.01em",
               color: "#eeeded",
               margin: "0 0 16px",
-              lineHeight: 0.95,
+              lineHeight: 1,
             }}
           >
             {SITE.contactHeadline1}{" "}
@@ -1866,7 +1866,7 @@ export default function App() {
           <p
             style={{
               fontFamily: "Inter, sans-serif",
-              fontWeight: 300,
+              fontWeight: 400,
               fontSize: 16,
               color: "#d5a9a9",
               margin: "0 auto",
@@ -1993,7 +1993,7 @@ export default function App() {
                 required
               />
               {emailError && (
-                <p id="cf-email-error" role="alert" style={{ fontFamily: "Inter, sans-serif", fontSize: 12, color: "#ff6b81", margin: "6px 0 0" }}>
+                <p id="cf-email-error" role="alert" style={{ fontFamily: "Inter, sans-serif", fontSize: 13, color: "#ff6b81", margin: "6px 0 0" }}>
                   {emailError}
                 </p>
               )}
@@ -2098,7 +2098,7 @@ export default function App() {
                 rel="noopener noreferrer"
                 style={{
                   fontFamily: "Inter, sans-serif",
-                  fontSize: 12,
+                  fontSize: 13,
                   color: "#9a8a8a",
                   textDecoration: "none",
                   letterSpacing: "0.06em",
@@ -2124,7 +2124,7 @@ export default function App() {
           <span
             style={{
               fontFamily: "Inter, sans-serif",
-              fontSize: 12,
+              fontSize: 13,
               color: "#3d2f30",
               letterSpacing: "0.06em",
             }}
