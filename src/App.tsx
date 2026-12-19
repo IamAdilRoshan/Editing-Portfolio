@@ -398,7 +398,7 @@ function ShortCard({
             position: "absolute",
             top: 14,
             left: 14,
-            background: "#f33b58",
+            background: "#d92b49",
             color: "#fff",
             fontSize: 12,
             fontWeight: 700,
@@ -972,7 +972,7 @@ export default function App() {
         {/* CTA */}
         <button
           style={{
-            background: "#f33b58",
+            background: "#d92b49",
             color: "#fff",
             border: "none",
             padding: isMobile ? "6px 14px" : "9px 20px",
@@ -990,7 +990,7 @@ export default function App() {
             (e.target as HTMLButtonElement).style.boxShadow = "0 0 20px rgba(167,10,64,0.5)";
           }}
           onMouseLeave={(e) => {
-            (e.target as HTMLButtonElement).style.background = "#f33b58";
+            (e.target as HTMLButtonElement).style.background = "#d92b49";
             (e.target as HTMLButtonElement).style.boxShadow = "none";
           }}
           onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
@@ -1052,7 +1052,7 @@ export default function App() {
           <button
             onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
             style={{
-              background: "#f33b58",
+              background: "#d92b49",
               color: "#fff",
               border: "none",
               padding: isMobile ? "10px 24px" : "13px 32px",
@@ -1070,7 +1070,7 @@ export default function App() {
               (e.target as HTMLButtonElement).style.boxShadow = "0 0 28px rgba(167,10,64,0.55)";
             }}
             onMouseLeave={(e) => {
-              (e.target as HTMLButtonElement).style.background = "#f33b58";
+              (e.target as HTMLButtonElement).style.background = "#d92b49";
               (e.target as HTMLButtonElement).style.boxShadow = "none";
             }}
           >
@@ -2035,7 +2035,7 @@ export default function App() {
                 type="submit"
                 disabled={sending}
                 style={{
-                  background: "#f33b58",
+                  background: "#d92b49",
                   color: "#fff",
                   border: "none",
                   padding: isMobile ? "11px 28px" : "14px 38px",
@@ -2053,7 +2053,7 @@ export default function App() {
                   (e.target as HTMLButtonElement).style.boxShadow = "0 0 28px rgba(167,10,64,0.55)";
                 }}
                 onMouseLeave={(e) => {
-                  (e.target as HTMLButtonElement).style.background = "#f33b58";
+                  (e.target as HTMLButtonElement).style.background = "#d92b49";
                   (e.target as HTMLButtonElement).style.boxShadow = "none";
                 }}
               >
@@ -2125,7 +2125,7 @@ export default function App() {
             style={{
               fontFamily: "Inter, sans-serif",
               fontSize: 13,
-              color: "#3d2f30",
+              color: "#8a7a7a",
               letterSpacing: "0.06em",
             }}
           >
