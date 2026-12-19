@@ -18,6 +18,8 @@ html, body, #root {
   background-color: #060505;
 }
 
+html { scroll-padding-top: 64px; } /* fixed nav height, so anchored sections are not hidden under it */
+
 :root {
   --bg: #060505;
   --card: #121011;

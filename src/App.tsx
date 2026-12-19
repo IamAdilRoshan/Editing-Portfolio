@@ -1526,6 +1526,32 @@ export default function App() {
 
           {/* Four alternating grids scaled as a single unit on mobile */}
           {(() => {
+            if (isMobile) {
+              // Phones: a real grid instead of scaling the desktop mosaic. Wide clips span the row, portrait clips pair up.
+              const rows = [
+                { cells: [momentGrid1[1]], ratio: "16 / 9" },
+                { cells: [momentGrid1[0], momentGrid2[2]], ratio: "9 / 16" },
+                { cells: [momentGrid2[0], momentGrid2[1]], ratio: "16 / 9" },
+                { cells: [momentGrid2[3], momentGrid2[4]], ratio: "16 / 9" },
+                { cells: [momentGrid3[1]], ratio: "16 / 9" },
+                { cells: [momentGrid3[0], momentGrid4[2]], ratio: "9 / 16" },
+                { cells: [momentGrid4[0], momentGrid4[1]], ratio: "16 / 9" },
+                { cells: [momentGrid4[3], momentGrid4[4]], ratio: "16 / 9" },
+              ];
+              return (
+                <div style={{ display: "flex", flexDirection: "column", gap: 5, borderRadius: 14, overflow: "hidden" }}>
+                  {rows.map((row, ri) => (
+                    <div key={ri} style={{ display: "grid", gridTemplateColumns: `repeat(${row.cells.length}, minmax(0, 1fr))`, gap: 5 }}>
+                      {row.cells.map((clip, ci) => (
+                        <div key={ci} style={{ aspectRatio: row.ratio, overflow: "hidden", background: "#0c0a0b" }}>
+                          <LoopClip src={clip.src} />
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              );
+            }
             const gridW = 1120;
             // Heights: grid1=475px (1 row), grid2=481px (2 rows+gap), grid3=481px, grid4=481px; 3 gaps between = 1933px
             const g1H = 475;
