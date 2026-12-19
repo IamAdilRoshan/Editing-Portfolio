@@ -66,13 +66,6 @@ body {
     0 0 160px 60px rgba(167, 10, 64, 0.1);
 }
 
-/* Carousel hide scrollbar */
-.carousel-track {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.carousel-track::-webkit-scrollbar { display: none; }
-
 /* Hover video card */
 .project-card:hover .play-icon {
   opacity: 1;
@@ -93,10 +86,6 @@ body {
 /* Press feedback; `scale` avoids clashing with inline transforms. */
 button:not(:disabled):active { scale: 0.96; }
 button { transition: scale 150ms ease-out; }
-
-/* Star fill */
-.star-filled { color: #f33b58; }
-.star-empty { color: #261f21; }
 
 /* Input focus */
 .form-input {

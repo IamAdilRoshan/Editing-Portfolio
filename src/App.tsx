@@ -40,7 +40,6 @@ const SITE = {
 
   // ── Showreel (the big video in the hero) ────────────────────────
   showreelLabel: "2024–2025 Showreel",
-  showreelDuration: "0:31",
   // THREE OPTIONS — pick one and leave the others as "":
   //
   // A) Uploaded video file (MP4 hosted on Google Drive, Dropbox, Cloudinary, etc.)
@@ -70,9 +69,6 @@ const SITE = {
 
   // ── Availability badge (navbar) ─────────────────────────────────
   availabilityLabel: "Available for Work",
-
-  // ── Showreel quality badge ──────────────────────────────────────
-  showreelQuality: "4K",
 
   // ── Contact / Footer ────────────────────────────────────────────
   contactEyebrow: "Ready to Collaborate?",
@@ -315,7 +311,6 @@ function ShortCard({
   offset,
   direction,
   isMobile = false,
-  sideOffset = 0,
   onClick,
 }: {
   s: { title: string; category: string; videoSrc: string };
@@ -323,7 +318,6 @@ function ShortCard({
   offset: number;
   direction: number;
   isMobile?: boolean;
-  sideOffset?: number;
   onClick: () => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -1673,9 +1667,6 @@ export default function App() {
             const n = shorts.length;
             const realIndex = ((activeShort + offset) % n + n) % n;
             const s = shorts[realIndex];
-            // On desktop alternate side offset for variety; on mobile keep centred
-            const side = 120;
-            const sideOffset = isMobile ? 0 : (activeShort % 2 === 0 ? -side : side);
             return (
               <ShortCard
                 key={offset}
@@ -1684,7 +1675,6 @@ export default function App() {
                 offset={offset}
                 direction={shortDir}
                 isMobile={isMobile}
-                sideOffset={sideOffset}
                 onClick={() => { if (offset !== 0) stepShort(offset); }}
               />
             );
